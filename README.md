@@ -1,5 +1,7 @@
 # A Query Lower Bound for Computing One Vector of Approximate XOS Median Prices
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25121768.svg)](https://doi.org/10.5281/zenodo.25121768)
+
 [![Lean 4](https://img.shields.io/badge/Lean%204-v4.33.1-4B5563)](lean/lean-toolchain)
 
 **Research note.** Even with unlimited independent samples, a pricing algorithm may need $2^{\Omega(\sqrt m)}$ valuation queries to find **one** approximate median price vector for $m$ goods. Two independent buyers suffice: the first has additive values and the second has a monotone XOS valuation, a maximum of additive valuations. Both distributions are generic.
