@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "scope": "Conditional reduction only; PaperAFP is an explicit hypothesis.",
+  "lean": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "mathlib": "v4.33.1",
+  "exit_code": 0,
+  "build_seconds": 59.05,
+  "modules": 31,
+  "named_theorems": 229,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "log_sha256": "8fd26e1adf44d9258f6a7d434b36062f890ed81432ec3796709e17f66003d3cd"
+}

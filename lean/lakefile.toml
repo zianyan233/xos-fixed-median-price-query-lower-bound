@@ -1,0 +1,12 @@
+name = "median_query_lower"
+version = "0.1.0"
+defaultTargets = ["MedianQuery"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "MedianQuery"
+roots = ["Shift", "Reader", "Demand", "Grid", "Bridge", "Blocks", "FixedVector", "Strata", "Uniform", "Rotation", "Jitter", "First", "Mix", "Outcome", "ProbabilityBridge", "Genericity", "Orientation", "Adaptive", "Slices", "XCompose", "Growth", "Measured", "Noisy", "Ranked", "Handles", "Samples", "Actual", "IID", "MarketAudit", "Summary", "Audit"]

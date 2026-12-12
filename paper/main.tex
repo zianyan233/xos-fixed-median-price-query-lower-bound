@@ -1,0 +1,342 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,geometry,xcolor,fancyhdr,microtype}
+\usepackage{hyperref}
+\geometry{left=25mm,right=25mm,top=24mm,bottom=24mm,headheight=15pt,headsep=12pt}
+\definecolor{ink}{HTML}{142B42}
+\definecolor{teal}{HTML}{006765}
+\definecolor{slate}{HTML}{526474}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
+  pdftitle={A Query Lower Bound for Computing One Vector of Approximate XOS Median Prices},
+  pdfauthor={Yuanhongde Wang},pdfsubject={Research note in algorithmic game theory},
+  pdfkeywords={XOS, median pricing, query complexity, Brouwer fixed points}}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{slate}FIXED-VECTOR MEDIAN PRICING}
+\fancyhead[R]{\small\sffamily\color{slate}Yuanhongde Wang}
+\fancyfoot[L]{\small\sffamily\color{slate}Research note\quad\textbar\quad 12 December 2026}
+\fancyfoot[R]{\small\sffamily\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\newcommand{\topic}[1]{\par\medskip\noindent{\sffamily\bfseries\color{teal}#1}\quad}
+\newcommand{\start}[2]{\noindent{\sffamily\color{teal}\small\bfseries #1}\par
+\noindent{\sffamily\color{ink}\Large\bfseries #2}\par\medskip}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert_{\infty}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Ex}{\mathbb{E}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{7pt plus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt}
+\raggedbottom
+\begin{document}
+
+{\small\sffamily\bfseries\color{teal}ALGORITHMIC GAME THEORY\quad / \quad QUERY COMPLEXITY}\par
+\vspace{5pt}
+{\LARGE\sffamily\bfseries\color{ink}A Query Lower Bound for Computing One\\[3pt]
+Vector of Approximate XOS Median Prices\par}
+\vspace{4pt}
+{\large Yuanhongde Wang}\quad
+\href{https://orcid.org/0009-0002-0915-1481}{\small\sffamily ORCID 0009-0002-0915-1481}
+\par\medskip
+
+\textbf{Abstract.}
+Two buyers suffice to make the computation of a single approximate median price
+vector exponentially expensive in the square root of the number of items.
+The first buyer is additive, the second is XOS, and both distributions are
+generic. We encode a Lipschitz self-map of a cube in the second buyer's
+valuation. Every successful vector decodes to an approximate fixed point, yet
+each valuation query can be simulated with at most $d+1$ point queries in
+dimension $d$. This separates access to samples from the cost of extracting
+information from them.
+
+\topic{The pricing target.}
+Fix a nonnegative item price vector $p$. In a fixed order, each buyer chooses a
+utility-maximizing subset of the remaining goods. Let $q_j(p)$ be the sale
+probability of good $j$ under a fresh draw of the buyer profile. Following
+D\"utting et al.~\cite[Definition IV.2]{dkl}, $p$ is a
+$(1/2-\eps)$-median vector if, simultaneously for every item,
+\[
+ q_j(p)\le \tfrac12+\eps,\qquad p_j>0\ \Longrightarrow\
+ q_j(p)\ge\tfrac12-\eps .
+\]
+A distribution is generic if at each fixed quote and for each fixed available
+set, the utility maximizer is unique almost surely.
+
+\topic{Theorem.}
+Set $\eps=10^{-6}$. There are constants $C>0$ and $d_0$ such that for
+every integer $d\ge d_0$ there is a family of instances on
+$m=4{,}000{,}000\,d(d+1)$ items with two independent generic buyers, the first
+additive and the second monotone XOS, for which any randomized algorithm
+returning a $(1/2-\eps)$-median vector with probability at least $2/3$ on each
+instance has worst-case valuation-query cap
+\[
+                         Q\ \ge\ 2^{\lfloor\sqrt m/C\rfloor}.
+\]
+
+\topic{Information model.}
+An arbitrary number of independent profiles is available as opaque sample
+handles, free of charge. The caller can address either buyer in any profile.
+One call returns either a bundle's value together with a supporting additive
+clause or a utility-maximizing bundle at arbitrary real quotes. This includes
+the three individual oracle types in \cite[Section II]{dkl}. Exact computation
+between calls is free. No source code, table of values, clause list or explicit
+distribution formula is given. The query cap is across all handles.
+
+\topic{Scope.}
+We ask whether the \emph{returned vector itself} meets the inequalities.
+The algorithm may randomize, but the test does not average prices or sale
+rates over its different outputs. The result is not a sample lower bound or
+a welfare lower bound. It is distinct from calibration of a randomized price
+distribution~\cite[Section 2.2]{rs}.
+
+\newpage
+\start{01 \quad CONSTRUCTION}{Encoding a cube map with two blocks of goods}
+
+Let $F:[0,1]^d\to[0,1]^d$ be $79$-Lipschitz in the sup norm.
+Write $K=2(d+1)$, $L=10^6K$, $N=dL$ and $m=2N$.
+Each of the two blocks $X,Y$ has $d$ groups of $L$ labeled copies.
+Use the coordinatewise functions
+\[
+ A(t)=\frac{5}{2(4-t)},\qquad
+ D(z)=4-\frac{5}{2\clip_{[5/8,\,5/6]}(z)} .
+\]
+Here $\clip$ truncates to the indicated interval. For $0\le t\le1$,
+$5/8\le A(t)\le5/6$ and $D(A(t))=t$. On the whole real line $D$ takes
+values in $[0,1]$ and is $7$-Lipschitz: clipping is nonexpansive and the
+reciprocal difference quotient after scaling is at most $(5/2)/(5/8)^2=32/5$.
+
+\topic{A local code for integer vectors.}
+Given group counts $k\in\{0,\ldots,L\}^d$, call a shift
+$s\in\{0,\ldots,d\}$ safe if none of the residues $(k_i+2s)\bmod K$ equals
+$0$ or $K-1$. For each coordinate the $d+1$ residues are distinct and of one
+parity, so at most one shift is forbidden. At least one safe shift remains.
+Let $s(k)$ be the least such shift. Define
+\[
+ R^s_i(k)=\max\!\left\{0,\,K\left\lfloor\frac{k_i+2s}{K}\right\rfloor-2s\right\},
+ \qquad b(k)=D\bigl(R^{s(k)}(k)/L\bigr).
+\]
+Every shift has $0\le k_i-R_i^s(k)<K$. If $\norm{k-a}\le1$ and $s$ is
+safe for $k$, changing $k_i$ to $a_i$ leaves the floor unchanged. Thus for
+a fixed center $a$ the entire radius-one neighborhood uses only the $d+1$
+possible points $D(R^s(a)/L)$. The shifts need not be safe for $a$.
+
+\topic{Buyer one.}
+Independently in each group, draw $U$ uniformly in $(0,1]$ and choose a
+uniform cyclic rotation of the $L$ additive values
+\[
+                  1+(r+U)/L,\qquad 0\le r<L .
+\]
+Each particular copy is uniform on $(1,2]$. For any $z\in[0,1]$ the fraction
+of a group's values at most $1+z$ differs from $z$ by at most $1/L$, for
+every realization: the ranks are the integers $r$ satisfying $r\le Lz-U$.
+Correlation within a group is essential.
+
+\topic{Buyer two.}
+Independently choose inactivity with probability $3/5$, reading $X$ with
+probability $1/5$, or reading $Y$ with probability $1/5$. Add independent
+uniform noise in $(0,1/4]$ to each item's additive coefficient, in every mode.
+The inactive base value is zero. For an active buyer write $S$ for the selected
+items in the read block, $T$ for those in the other block, $k=k(S)$, and put
+$M=3N+1$, $B=MN$. The base value is
+\[
+ v(S,T)=B\ind_{S\ne\varnothing}
+       + M\sum_i k_i(2L+1-k_i)+\sum_{j\in T} c_j(S).
+\]
+Set $h(k)=F(b(k))$ when reading $X$ and $h(k)=b(k)$ when reading $Y$.
+For an output copy $j$ in group $i$, let $c_j(S)=3\ind_{W_i\le h_i(k)}$
+for $S\ne\varnothing$ and $c_j(\varnothing)=3$. The $W_i$ are independent
+uniform draws on $(0,1]$, independent of all other variables.
+All randomness is drawn once per valuation and retained across requests.
+
+\newpage
+\start{02 \quad QUERY SIMULATION}{Legal valuations with locally answerable demands}
+
+\topic{Genericity and monotonicity.}
+At any fixed prices the additive buyer has no coordinate tie almost surely.
+For buyer two, the utilities of two distinct bundles can be equal only at
+one value of a noise coefficient in their symmetric difference, conditional
+on the base and other noises. That coefficient has an atomless independent
+law. There are finitely many pairs, so the uniqueness assertion holds for all
+available sets at those prices. We do not assume genericity prevents ties
+at quotes chosen after querying a sample.
+
+The valuations are normalized. Adding an output item does not reduce value.
+Adding a missing input item to a group with $k_i<L$ increases the quadratic
+term by $2M(L-k_i)\ge2M$, loses at most $3N$ in output bonuses, and cannot
+reduce the nonempty fee. Its total gain before noise is at least $2M-3N>2$.
+
+\topic{A fixed XOS representation.}
+For a target bundle $(S,T)$, give each selected input copy in group $i$ weight
+$B/|S|+M(2L+1-k_i)$, each selected output copy $j$ weight $c_j(S)$, and other
+items zero. If $S$ is empty no input weight is used. The sum on $(S,T)$ is
+the base value. For any subset with the same inputs, equality persists.
+On a nonempty proper subset of the inputs, the retained group contributions
+fit under the new quadratic terms since the counts only decreased. At least
+$B/|S|\ge M>3N$ of the fee is freed, enough for any change in output bonuses.
+If no inputs remain, every output bonus becomes $3$. Thus these nonnegative
+weights are dominated on all subsets and, by intersection and monotonicity,
+on every bundle. Adding noise only on selected goods preserves support and
+domination. Taking one such clause per bundle gives an XOS representation.
+
+\topic{Demand localization.}
+Subtract the fixed noise coefficients from the quoted prices. Write
+$p'_{ir}$ for the adjusted input costs in group $i$, sorted increasingly,
+and choose any maximizer $a_i$ of
+\[
+              g_i(k)=Mk(2L+1-k)-\sum_{r=1}^{k}p'_{ir},
+                     \qquad 0\le k\le L .
+\]
+This choice uses no information about $F$. At fixed counts the cheapest
+inputs always suffice, because bonuses depend only on the counts.
+The increments of $g_i$ decrease by at least $2M$ at each step.
+If $k_i\ge a_i+2$, removing a most expensive selected item improves this
+part of utility by at least $2M$ and leaves at least one input. If
+$k_i\le a_i-2$, adding a cheapest missing input improves it by at least $2M$
+and cannot forfeit the fee. Keeping all outputs fixed loses at most $3N$
+in either case. Hence \emph{every} optimum has $\norm{k-a}\le1$.
+
+\topic{Simulation cost.}
+Query $F$ at the $d+1$ points of Section 1 for $a$. All bonuses throughout
+the relevant neighborhood are now known. Exhaustive comparison there
+determines all optimum bundles, including ties; return the first in a fixed
+permutation of all bundles. A value and support call uses at most one point
+evaluation. Reading $Y$, inactivity and additive calls use none. This is a
+query reduction, not a claim about arithmetic running time.
+
+\newpage
+\start{03 \quad DECODING}{Every successful vector yields a fixed-point estimate}
+
+\topic{Prices must be interior.}
+Fix one vector meeting the median inequalities. If $p_j\le1$, buyer one
+purchases the good almost surely, contradicting the upper bound. If $p_j\ge2$,
+neither buyer one nor the inactive buyer two purchases it almost surely,
+so $q_j\le2/5$, contradicting the lower bound at positive prices.
+Thus $z_j=p_j-1\in(0,1)$ and $z_j$ is the probability of survival through
+buyer one.
+
+\topic{Sale probabilities.}
+An active buyer buys every remaining input good by the strict gain estimate
+on the preceding page. Once those inputs are fixed, the active buyer takes
+precisely the remaining outputs with coefficient $3$, since noise is at most
+$1/4$. The inactive buyer takes nothing.
+
+Let $K_X,K_Y$ be the surviving group counts in the two blocks.
+Write $H_X=\Ex[b(K_Y)]$ and $H_Y=\Ex[F(b(K_X))]$, with the convention that
+the integrand is the all-ones vector when the corresponding read block
+is empty. For a copy $j$ in group $i$ of block $Z$, the unsold probability is
+\begin{equation}
+ 1-q_j(p)=z_j\left(\frac35+\frac{1-H_{Z,i}}5\right)
+          =\frac{z_j(4-H_{Z,i})}{5}. \label{sale}
+\end{equation}
+Indeed, survival of $j$ is independent of the opposite block. Inactivity
+leaves it unsold; reading its own block sells it; and reading the other block
+sells it conditionally with probability averaging to $H_{Z,i}$. The symmetry
+used here only exchanges two modes of equal probability. Both sale rates
+are evaluated at the same price vector under the same law.
+
+\topic{Calibration forces survival.}
+The median test and \eqref{sale} imply
+\[
+     |z_j-A(H_{Z,i})|\le \frac{5\eps}{4-H_{Z,i}}\le 2\eps .
+\]
+Every threshold is therefore greater than $5/8-2\eps>1/L$; each group has
+a surviving item. In particular we can now drop the empty-input convention.
+The thresholds within one group need not be identical. Sandwich them
+between $A(H_{Z,i})\pm2\eps$ and apply the rotated-grid bound at those two
+common thresholds. For every realization this gives
+\[
+             |K_{Z,i}/L-A(H_{Z,i})|\le 2\eps+1/L.
+\]
+
+\topic{Reading one copy.}
+Apply $D$ to the first copy's $z_j$ in each group of $X$ and $Y$, obtaining
+$x,y\in[0,1]^d$. The Lipschitz estimate gives
+$\norm{x-H_X},\norm{y-H_Y}\le14\eps$. As $K/L=\eps$ and $1/L\le\eps$,
+\[
+ \max\{\norm{b(K_X)-x},\norm{b(K_Y)-y}\}
+ \le 7(K/L+2\eps+1/L+2\eps)\le42\eps .
+\]
+Taking expectations yields $\norm{H_X-y}\le42\eps$ and
+$\norm{H_Y-F(x)}\le79\cdot42\eps$. Following $x,H_X,y,H_Y,F(x)$ in order,
+\[
+        \norm{x-F(x)}\le (14+42+14+79\cdot42)\eps
+              =3388\eps<1/88.
+\]
+The decoder uses only the posted prices. No sale probabilities, latent
+variables or further evaluations of $F$ are needed.
+
+\newpage
+\start{04 \quad TRANSFER}{From adaptive pricing to point queries}
+
+\topic{Pathwise compilation.}
+Take a private random tape and an independent countable sequence of profile
+draws. The latter contains the rotations, offsets, modes, gate uniforms and
+perturbations, but not the values of $F$. This tape law does not depend on the
+hidden map. A query specifies the sample address, buyer and request. A
+revisited address uses exactly the same latent draws as before.
+
+Fix the tape. Replace each pricing query by a batch of at most $d+1$
+point queries as above, padding with repeats if desired. Follow the child
+selected by the reconstructed answer. Induction on the remaining depth shows
+that the simulation reproduces the adaptive answers and the final vector.
+The tree is selected before $F$ is known. At a leaf, the decoder of Section 3
+returns a cube point. A source cap $Q$ thus gives a point-query cap $(d+1)Q$.
+
+For each fixed map the event of successful pricing is contained in the
+event of a successful fixed-point estimate. The source success event and the
+first-copy output prices are assumed measurable; the decoded coordinates are
+continuous functions of those prices. Continuity of $F$ on the cube implies
+measurability of the residual. The inclusion holds on each tape, so the
+fixed-point solver inherits success probability at least $2/3$.
+
+\topic{External lower bound.}
+Babichenko~\cite[Sections 2.1 and 3.4, Corollary 1]{bab} proves an exponential
+randomized lower bound on the hard cap for point queries at Lipschitz
+constant $79$ and accuracy $1/88$ in the sup norm. The required success
+probability there can even be exponentially small. Thus for some positive
+integer $c$ and every sufficiently large $d$, success at least $2/3$ requires
+$(d+1)Q\ge2^{\lfloor d/c\rfloor}$. Set $s=\lfloor d/(2c)\rfloor$.
+For $d\ge8c^2$, $s\ge4c$ and $d+1\le2c(s+1)\le s^2\le2^s$.
+As $\sqrt{m}\le3000d$, it follows that
+\[
+                 Q\ge2^s\ge2^{\lfloor\sqrt{m}/(6000c)\rfloor}.
+\]
+This proves the stated theorem along the strictly increasing sequence of
+item counts. \hfill$\square$
+
+\topic{Verification and limits.}
+The Lean theorem \code{Median.Adaptive.fixed\_vector\_lower}
+formalizes the reduction, including the continuous experiment, oracle
+simulation, genericity, independent samples and the exponent calculation.
+It takes the cited point-query result as an explicit hypothesis
+\code{PaperAFP}, not as a new axiom. The lower bound concerns the single-vector
+interpretation of the computational challenge in \cite[Section IV.E]{dkl}.
+It does not preclude an efficient randomized price distribution scored in
+aggregate or any specific welfare guarantee.
+
+{\small\color{slate}The mathematical exploration, drafting and formalization were
+AI-assisted. This research note has not been peer reviewed and makes no claim of priority.}
+
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\begin{thebibliography}{3}
+\setlength{\itemsep}{1pt}
+\bibitem{bab} Y.~Babichenko. \emph{Query Complexity of Approximate Nash Equilibria}.
+\href{https://arxiv.org/abs/1306.6686}{arXiv:1306.6686}, 2014 revision.
+\bibitem{dkl} P.~D\"utting, T.~Kesselheim, B.~Lucier, R.~Reiffenh\"auser and S.~Singla.
+\emph{Online Combinatorial Allocations and Auctions with Few Samples}.
+\href{https://doi.org/10.1109/FOCS61266.2024.00081}{FOCS 2024}.
+\href{https://arxiv.org/abs/2409.11091}{Extended version}.
+\bibitem{rs} A.~Rubinstein and S.~Singla. \emph{Improved Combinatorial Auctions with and
+without Samples}. \href{https://arxiv.org/abs/2610.17517}{\mbox{arXiv:2610.17517}}, 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

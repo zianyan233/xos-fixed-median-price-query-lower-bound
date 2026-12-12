@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this research note, its formal proofs, or its verification code, please cite this work."
+type: software
+title: "A Query Lower Bound for Computing One Vector of Approximate XOS Median Prices"
+authors:
+  - family-names: "Wang"
+    given-names: "Yuanhongde"
+    orcid: "https://orcid.org/0009-0002-0915-1481"
+repository-code: "https://github.com/zianyan233/xos-fixed-median-price-query-lower-bound"
+url: "https://github.com/zianyan233/xos-fixed-median-price-query-lower-bound/blob/main/paper/main.pdf"
+date-released: "2026-12-12"
+license: MIT

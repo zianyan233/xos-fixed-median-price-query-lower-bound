@@ -1,0 +1,10 @@
+.lake/
+*.olean
+*.ilean
+*.pyc
+__pycache__/
+verification/rerun/
+paper/*.aux
+paper/*.log
+paper/*.out
+.DS_Store
